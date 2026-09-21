@@ -1,6 +1,7 @@
 import streamlit as st
 from db_queries import *
 from chatbot_vector_embedding import chatbot
+from Chatbot_using_langgraph import chatbot as chatbot_langgraph
 
 conn = get_connection()
 
@@ -110,4 +111,4 @@ elif page == "Manage Database":
 
 # ------------------ PAGE 3: CHATBOT ------------------
 else:
-    chatbot()
+    chatbot_langgraph()

@@ -4,7 +4,7 @@
 # Evaluate the result for factual question answering
 # similarity search for factual question answering change K to adapt according to situation
 
-
+import pprint
 import streamlit as st
 from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
@@ -236,6 +236,9 @@ def chatbot():
          return agent.invoke({"messages": messages})
       
       response = run_agent(agent, st.session_state.messages)
+      print("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
+      pprint.pprint(response)
+      print("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
 
    # Add the original user message without context
 
