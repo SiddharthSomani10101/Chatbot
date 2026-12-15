@@ -111,4 +111,4 @@ elif page == "Manage Database":
 
 # ------------------ PAGE 3: CHATBOT ------------------
 else:
-    chatbot_langgraph()
+    chatbot()

@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 import os
 from langsmith import traceable
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pathlib import Path
+from pypdf import PdfReader
 
 
 from tools.summarization_tools import create_retrieval_tool
@@ -54,14 +56,12 @@ prompt = """
    - Compare contractor and employee leave rules
    """
 
-def load_file(file_path):
-    with open(file_path, "r", encoding="utf-8") as f:
-        return f.read() 
-    
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size=400,
     chunk_overlap=20,
     separators = [
+    "\n##\\s",
+    "\n###\\s",
     "\n\\d+\\.\\s",        # matches "2. PASSWORD..."
     "\n\\d+\\.\\d+\\s",    # matches "2.1 Password..."
     "--------------------------------------------------",
@@ -70,11 +70,27 @@ text_splitter = RecursiveCharacterTextSplitter(
 ]
 )
 
+policy_documents = []
+policy_dir = Path("Policy_documents")
 
-hr_text = load_file("Policy_documents/hr_leave_policy.txt")
-large_text = load_file("Policy_documents/Large.txt")
+for policy_file in sorted(policy_dir.iterdir()):
+    if policy_file.suffix.lower() == ".md":
+        text = policy_file.read_text(encoding="utf-8")
+    elif policy_file.suffix.lower() == ".pdf":
+        reader = PdfReader(str(policy_file))
+        text = "\n\n".join(
+            page.extract_text() or ""
+            for page in reader.pages
+        )
+    else:
+        continue
 
-chunks = text_splitter.split_text(hr_text) + text_splitter.split_text(large_text)
+    if text.strip():
+        policy_documents.append(f"[Source: {policy_file.name}]\n{text}")
+
+chunks = []
+for policy_document in policy_documents:
+    chunks.extend(text_splitter.split_text(policy_document))
 
 embeddings = OpenAIEmbeddings(api_key=api_key)
 

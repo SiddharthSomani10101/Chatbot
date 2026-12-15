@@ -97,6 +97,9 @@ def create_retrieval_tool(db, chunks):
         elif category == "compare":        
             ans = db.similarity_search(query, k=2)
             context = "\n\n".join([doc.page_content for doc in ans])
+        elif category == "reasoning":
+            ans = db.similarity_search(query, k=4)
+            context = "\n\n".join([doc.page_content for doc in ans])
 
         return context
     
